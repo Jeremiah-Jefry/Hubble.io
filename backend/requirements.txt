@@ -1,11 +1,11 @@
-fastapi==0.111.0
-uvicorn==0.30.1
-SQLAlchemy==2.0.21
+fastapi==0.168.1
+uvicorn==0.57.0
+SQLAlchemy==2.1.10
 alembic==1.18.4
 PyJWT==2.13.0
 bcrypt==4.0.1
 python-dotenv==1.0.0
-python-multipart==0.0.22
+python-multipart==0.0.34
 
 # Tests and linting
 pytest==9.1.1
