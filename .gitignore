@@ -1,6 +1,7 @@
 venv/
-.env
-node_modules/
-dist/.
-__pycache__/
-*.db
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env.*
+!.env.example
+Thumbs.db
