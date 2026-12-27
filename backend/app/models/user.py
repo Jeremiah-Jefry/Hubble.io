@@ -20,3 +20,9 @@ class User(Base):
     profile = relationship(
         "Profile", back_populates="user", uselist=False, cascade="all, delete-orphan"
     )
+    memberships = relationship(
+        "Membership",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )

@@ -4,7 +4,7 @@
 - [x] M1: Backend core
 - [x] M2: Auth
 - [x] M3: Profiles
-- [ ] M4: Communities and roles
+- [x] M4: Communities and roles
 - [ ] M5: Frontend foundation
 - [ ] M6: Community and profile screens
 - [ ] M7: Channels and history

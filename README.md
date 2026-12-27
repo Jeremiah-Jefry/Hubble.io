@@ -106,6 +106,24 @@ pytest -q
 | GET | `/profiles/{username}` | Bearer access token | - | `200 ProfileOut` / `404` (no email) |
 | GET | `/users/me/profile` | Bearer access token | - | `200 ProfileOut` / `401` |
 | PATCH | `/users/me/profile` | Bearer access token | JSON partial `ProfileUpdate` | `200 ProfileOut` / `422` |
+| POST | `/communities` | Bearer access token | JSON `CommunityCreate` | `201 CommunityOut` / `409` / `422` |
+| GET | `/communities?query=&limit=&offset=` | Bearer access token | - | `200 {items,total,limit,offset}` (public only) |
+| GET | `/communities/mine` | Bearer access token | - | `200 [CommunityOut]` |
+| GET | `/communities/{slug}` | Bearer access token | - | `200 CommunityOut` / `404` (hidden private) |
+| PATCH | `/communities/{slug}` | admin+ (visibility: owner) | JSON partial `CommunityUpdate` | `200 CommunityOut` / `403` / `404` |
+| DELETE | `/communities/{slug}` | owner | - | `204` / `403` / `404` |
+| POST | `/communities/{slug}/join` | Bearer access token | - | `200 CommunityOut` / `404` (public only) |
+| POST | `/communities/{slug}/leave` | member / admin | - | `204` / `409` (owner) |
+| GET | `/communities/{slug}/members?limit=&offset=` | public: any user; private: members | - | `200 {items,total,limit,offset}` |
+| PATCH | `/communities/{slug}/members/{username}/role` | owner | JSON `{"role":"admin"\|"member"}` | `200 MemberOut` / `403` |
+| DELETE | `/communities/{slug}/members/{username}` | admin (members), owner (admins+members) | - | `204` / `403` / `409` |
+| POST | `/communities/{slug}/transfer-ownership` | owner | JSON `{"username"}` | `204` / `403` / `404` |
+| POST | `/communities/{slug}/invites` | admin+ | JSON `InviteCreate` | `201 InviteOut` / `403` |
+| GET | `/communities/{slug}/invites` | admin+ | - | `200 [InviteOut]` / `403` |
+| DELETE | `/communities/{slug}/invites/{invite_id}` | admin+ | - | `204` / `403` / `404` |
+| POST | `/invites/accept` | Bearer access token | JSON `{"code"}` | `200 CommunityOut` / `404` |
+
+See [docs/permissions.md](docs/permissions.md) for the full role permission matrix.
 
 Example flow (form-encoded login, JSON for the other endpoints):
 ```bash

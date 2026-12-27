@@ -40,7 +40,7 @@ Logout:    Client --POST /auth/logout {refresh_token}--> revoke that token if pr
                    <-- 204 (always idempotent)
 ```
 
-## Data model (Module 3)
+## Data model (Modules 2-4)
 
 ```text
   +------------------------+                 +------------------------------+
@@ -53,26 +53,56 @@ Logout:    Client --POST /auth/logout {refresh_token}--> revoke that token if pr
   | is_active              |                | location (100, null)         |
   | created_at (UTC)       |                | website (200, null)          |
   +------------------------+                | avatar_url (500, null)       |
-        | 1                                 | created_at / updated_at (UTC)|
-        |                                   +------------------------------+
-        | 1..*
-        v
-  +------------------------------+
-  |       refresh_tokens         |
-  +------------------------------+
-  | id (PK)                      |
-  | user_id (FK users.id, idx)   |
-  | token_hash (64, unique, idx) |
-  | expires_at (UTC)             |
-  | revoked_at (UTC, null)       |
+     | 1             | 1                    | created_at / updated_at (UTC)|
+     |               |                      +------------------------------+
+     | 1..*          | 1..*
+     v               v
+  +------------------------------+       +---------------------------------+
+  |       refresh_tokens         |       |          memberships            |
+  +------------------------------+       +---------------------------------+
+  | id (PK)                      |       | user_id (PK, FK users.id, CAS)  |
+  | user_id (FK users.id, idx)   |       | community_id (PK, FK comm, CAS) |
+  | token_hash (64, unique, idx) |       | role (owner/admin/member)       |
+  | expires_at (UTC)             |       | joined_at (UTC)                 |
+  | revoked_at (UTC, null)       |       | idx community_id                |
+  | created_at (UTC)             |       +---------------------------------+
+  +------------------------------+                      ^ 1..*
+                                                        |
+                                                        | 1
+  +------------------------------+       +---------------------------------+
+  |          invites             | 1..*  |          communities            |
+  +------------------------------+------>+---------------------------------+
+  | id (PK)                      | 1     | id (PK)                         |
+  | community_id (FK comm, CAS)  |       | name (50)                       |
+  | code (64, unique, idx)       |       | slug (40, unique, idx)          |
+  | created_by (FK users, SETNULL)|      | description (500, null)         |
+  | max_uses (int, null)         |       | visibility (public/private)     |
+  | uses (int, default 0)        |       | created_by (FK users, SET NULL) |
+  | expires_at (UTC)             |       | created_at / updated_at (UTC)   |
+  | revoked_at (UTC, null)       |       +---------------------------------+
   | created_at (UTC)             |
   +------------------------------+
 ```
 
-`profiles.user_id` is both the primary key and the foreign key, enforcing at most
-one profile per user (one-to-one). Registering a user creates the user and profile
-in a single transaction; the `create profiles` migration also backfills profiles
-for pre-existing users.
+`profiles.user_id` is both PK and FK (strict one-to-one). `memberships` uses a
+composite primary key `(user_id, community_id)` as an association table with a
+`role` attribute, so a user can belong to many communities and has at most one
+role in each. The "exactly one owner per community" invariant is maintained by
+the service's atomic ownership transfer. Registering a user creates the user and
+profile in a single transaction; creating a community creates the community and
+its owner membership in a single transaction.
+
+## Authorization (Module 4)
+
+All authorization decisions live in `app/services/permissions.py`: `require_role`
+checks membership + role rank (`owner` 3 > `admin` 2 > `member` 1) and raises
+`PermissionDeniedError` (403); `get_visible_community` hides private communities
+behind an identical 404 for nonexistent and hidden slugs. Domain errors in
+`app/core/errors.py` are mapped to HTTP codes by exception handlers in
+`app/main.py`, so services never raise `HTTPException`. Owner-only edits on
+`/users/me/profile` derive the target from the authenticated `current_user`
+(no client-supplied id, preventing IDOR). The full action x role matrix is in
+[docs/permissions.md](permissions.md).
 
 ## Request Flow (ASCII)
 
