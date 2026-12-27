@@ -14,6 +14,7 @@ from app.core.security import (
     verify_password,
 )
 from app.db.types import utcnow
+from app.models.profile import Profile
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.schemas.auth import RegisterRequest, TokenResponse
@@ -43,6 +44,7 @@ def register_user(db: Session, data: RegisterRequest) -> User:
         email=data.email,
         password_hash=hash_password(data.password),
         is_active=True,
+        profile=Profile(display_name=data.username),
     )
     db.add(user)
     try:

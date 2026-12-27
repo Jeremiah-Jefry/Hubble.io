@@ -40,6 +40,40 @@ Logout:    Client --POST /auth/logout {refresh_token}--> revoke that token if pr
                    <-- 204 (always idempotent)
 ```
 
+## Data model (Module 3)
+
+```text
+  +------------------------+                 +------------------------------+
+  |        users           | 1            1 |          profiles            |
+  +------------------------+<----------------+------------------------------+
+  | id (PK)                |   FK user_id   | user_id (PK, FK users.id)    |
+  | username (unique, idx) |   ON DELETE    | display_name (50)            |
+  | email (unique, idx)    |   CASCADE      | headline (120, null)         |
+  | password_hash (60)     |                | bio (500, null)              |
+  | is_active              |                | location (100, null)         |
+  | created_at (UTC)       |                | website (200, null)          |
+  +------------------------+                | avatar_url (500, null)       |
+        | 1                                 | created_at / updated_at (UTC)|
+        |                                   +------------------------------+
+        | 1..*
+        v
+  +------------------------------+
+  |       refresh_tokens         |
+  +------------------------------+
+  | id (PK)                      |
+  | user_id (FK users.id, idx)   |
+  | token_hash (64, unique, idx) |
+  | expires_at (UTC)             |
+  | revoked_at (UTC, null)       |
+  | created_at (UTC)             |
+  +------------------------------+
+```
+
+`profiles.user_id` is both the primary key and the foreign key, enforcing at most
+one profile per user (one-to-one). Registering a user creates the user and profile
+in a single transaction; the `create profiles` migration also backfills profiles
+for pre-existing users.
+
 ## Request Flow (ASCII)
 
 ```text

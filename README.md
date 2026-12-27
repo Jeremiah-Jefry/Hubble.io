@@ -93,7 +93,7 @@ ruff check .
 pytest -q
 ```
 
-## Auth API
+## API Endpoints
 
 | Method | Path | Auth | Body | Response |
 | --- | --- | --- | --- | --- |
@@ -103,6 +103,9 @@ pytest -q
 | POST | `/auth/refresh` | Public | JSON `{refresh_token}` | `200 TokenResponse` / `401` |
 | POST | `/auth/logout` | Public | JSON `{refresh_token}` | `204` |
 | GET | `/users/me` | Bearer access token | - | `200 UserOut` / `401` |
+| GET | `/profiles/{username}` | Bearer access token | - | `200 ProfileOut` / `404` (no email) |
+| GET | `/users/me/profile` | Bearer access token | - | `200 ProfileOut` / `401` |
+| PATCH | `/users/me/profile` | Bearer access token | JSON partial `ProfileUpdate` | `200 ProfileOut` / `422` |
 
 Example flow (form-encoded login, JSON for the other endpoints):
 ```bash
@@ -128,6 +131,18 @@ curl -X POST http://127.0.0.1:8000/auth/refresh \
 curl -X POST http://127.0.0.1:8000/auth/logout \
   -H "Content-Type: application/json" \
   -d '{"refresh_token":"<refresh_token>"}'
+
+# 6. View your own profile or someone else's (public view omits email)
+curl http://127.0.0.1:8000/users/me/profile \
+  -H "Authorization: Bearer <access_token>"
+curl http://127.0.0.1:8000/profiles/bob \
+  -H "Authorization: Bearer <access_token>"
+
+# 7. Update your own profile partially
+curl -X PATCH http://127.0.0.1:8000/users/me/profile \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{"headline":"Building Hubble"}'
 ```
 
 ## Status

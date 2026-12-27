@@ -3,7 +3,7 @@
 - [~] M0: Repo setup
 - [x] M1: Backend core
 - [x] M2: Auth
-- [ ] M3: Profiles
+- [x] M3: Profiles
 - [ ] M4: Communities and roles
 - [ ] M5: Frontend foundation
 - [ ] M6: Community and profile screens
