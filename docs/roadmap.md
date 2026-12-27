@@ -1,0 +1,24 @@
+# Roadmap
+
+- [~] M0: Repo setup
+- [ ] M1: Backend core
+- [ ] M2: Auth
+- [ ] M3: Profiles
+- [ ] M4: Communities and roles
+- [ ] M5: Frontend foundation
+- [ ] M6: Community and profile screens
+- [ ] M7: Channels and history
+- [ ] M8: WebSocket real-time
+- [ ] M9: Chat UI
+- [ ] M10: Direct messages
+- [ ] M11: Posts, likes, comments
+- [ ] M12: Image uploads
+- [ ] M13: Following and feed
+- [ ] M14: Feed UI
+- [ ] M15: Directory and search
+- [ ] M16: Connections and skills
+- [ ] M17: Notifications
+- [ ] M18: Presence
+- [ ] M19: Docker, PostgreSQL, CI
+- [ ] M20: Security hardening
+- [ ] M21: Deployment and demo

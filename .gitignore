@@ -1,7 +1,16 @@
 venv/
+.venv/
+__pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+node_modules/
+dist/
+.env
 .env.*
 !.env.example
+*.db
+*.sqlite3
+*.log
 Thumbs.db
+.DS_Store
