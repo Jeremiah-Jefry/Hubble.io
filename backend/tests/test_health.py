@@ -5,7 +5,8 @@ from app.api.health import router as health_router
 
 
 def test_health_ok(client):
-    response = client.get("/health")
+    test_client, _ = client
+    response = test_client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "ok"}
 

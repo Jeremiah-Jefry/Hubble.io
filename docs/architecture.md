@@ -15,6 +15,31 @@ The backend is a Python package (`backend/app`) rather than flat scripts so impo
 - `tests/` - pytest suite using FastAPI `TestClient` and dependency overrides; tests set env vars before importing the app to keep config isolated.
 - `migrations/` - Alembic environment and versioned schema migrations; URL/metadata come from app code, not hardcoded.
 
+## Authentication (Module 2)
+Passwords are stored as bcrypt hashes (fresh salt per hash, never plaintext or reversible encryption). Login accepts a username or email, equalizes timing via a dummy bcrypt hash for unknown users, and returns identical 401 errors for unknown user and wrong password. Access tokens are short-lived HS256 JWTs (`sub`, `type="access"`, `iat`, `exp`); refresh tokens are random strings stored only as SHA-256 hashes in `refresh_tokens`, rotated on every use, with reuse detection that revokes all active tokens of the user.
+
+```text
+Register:  Client --POST /auth/register {username,email,password}--> auth_service
+                   --> bcrypt hash --> User row --> 201 UserOut (no password fields)
+
+Login:     Client --POST /auth/login (form: username|email, password)--> auth_service
+                   --> lookup (or DUMMY_HASH) + bcrypt verify --> issue_tokens
+                   --> JWT access token + random refresh token (store SHA-256 hash)
+                   <-- 200 TokenResponse {access_token, refresh_token, expires_in}
+
+Access:    Client --Authorization: Bearer <access_token>--> deps.get_current_user
+                   --> decode JWT (signature, exp, type=="access") --> load active User
+                   --> route (e.g. GET /users/me) or 401 WWW-Authenticate: Bearer
+
+Refresh:   Client --POST /auth/refresh {refresh_token}--> auth_service.refresh
+                   --> SHA-256 lookup; check exists / not expired / not revoked / active user
+                   --> revoke old token; if already revoked: revoke ALL active tokens (reuse)
+                   --> issue NEW access + refresh pair (rotation) --> 200 TokenResponse
+
+Logout:    Client --POST /auth/logout {refresh_token}--> revoke that token if present
+                   <-- 204 (always idempotent)
+```
+
 ## Request Flow (ASCII)
 
 ```text

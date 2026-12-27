@@ -93,5 +93,42 @@ ruff check .
 pytest -q
 ```
 
+## Auth API
+
+| Method | Path | Auth | Body | Response |
+| --- | --- | --- | --- | --- |
+| GET | `/health` | Public | - | `200 {"status":"ok","database":"ok"}` |
+| POST | `/auth/register` | Public | JSON `{username, email, password}` | `201 UserOut` / `409` |
+| POST | `/auth/login` | Public | form `username` (username or email) + `password` | `200 TokenResponse` / `401` |
+| POST | `/auth/refresh` | Public | JSON `{refresh_token}` | `200 TokenResponse` / `401` |
+| POST | `/auth/logout` | Public | JSON `{refresh_token}` | `204` |
+| GET | `/users/me` | Bearer access token | - | `200 UserOut` / `401` |
+
+Example flow (form-encoded login, JSON for the other endpoints):
+```bash
+# 1. Register
+curl -X POST http://127.0.0.1:8000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"alice","email":"alice@example.com","password":"password123"}'
+
+# 2. Log in (the "username" form field accepts a username OR an email)
+curl -X POST http://127.0.0.1:8000/auth/login \
+  -d "username=alice&password=password123"
+
+# 3. Call /users/me with the access_token from step 2
+curl http://127.0.0.1:8000/users/me \
+  -H "Authorization: Bearer <access_token>"
+
+# 4. Rotate the refresh token (old refresh token is revoked)
+curl -X POST http://127.0.0.1:8000/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{"refresh_token":"<refresh_token>"}'
+
+# 5. Log out with the current refresh token
+curl -X POST http://127.0.0.1:8000/auth/logout \
+  -H "Content-Type: application/json" \
+  -d '{"refresh_token":"<refresh_token>"}'
+```
+
 ## Status
 In development.

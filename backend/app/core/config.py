@@ -18,6 +18,9 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
     ]
     ENVIRONMENT: str = "development"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    JWT_ALGORITHM: str = "HS256"
 
 
 @lru_cache
