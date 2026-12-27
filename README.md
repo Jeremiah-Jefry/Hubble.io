@@ -37,8 +37,61 @@ Hubble is a community platform where people join communities, chat in real time,
 - Tests/Lint: pytest + httpx, ruff (backend), eslint (frontend)
 - Server: `uvicorn[standard]`
 
-## How to Run
-TODO: Module 1 will add backend setup and run instructions.
+## How to Run (Backend)
+
+### Prerequisites
+- Python 3.11+
+- Git
+
+### Setup
+1. Create and activate a virtual environment in `backend/`.
+
+Windows (PowerShell):
+```powershell
+cd backend
+py -3.11 -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+macOS/Linux:
+```bash
+cd backend
+python3.11 -m venv venv
+source venv/bin/activate
+```
+
+2. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+3. Create your local env file from the template and set a real secret key:
+```bash
+cp .env.example .env
+```
+Generate a key and paste it into `backend/.env` as `SECRET_KEY`:
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+4. Apply migrations:
+```bash
+alembic upgrade head
+```
+
+5. Start the API:
+```bash
+uvicorn app.main:app --reload
+```
+
+Health check: `GET http://127.0.0.1:8000/health`
+
+### Checks
+```bash
+cd backend
+ruff check .
+pytest -q
+```
 
 ## Status
 In development.

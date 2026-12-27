@@ -1,7 +1,7 @@
 # Roadmap
 
 - [~] M0: Repo setup
-- [ ] M1: Backend core
+- [x] M1: Backend core
 - [ ] M2: Auth
 - [ ] M3: Profiles
 - [ ] M4: Communities and roles
